@@ -224,6 +224,23 @@ ok('10 scanners at once: exactly 1 accepts', par.filter((x) => x.res === 'ACCEPT
   ok('admin changes date and time; bad format refused', bad === 'VALIDATION_ERROR' && st.startsAt === '2026-11-28T18:30', JSON.stringify([bad, st.startsAt]));
   await core.saveSettings({ startsAt: '2026-11-28T17:00' }, 'admin', t + 1);
 }
+// organiser reserve: 90 seats from row 1 in Almaty Зал 2
+{
+  const t = late + 6500000;
+  const buyer = await core.createOrder(base({ idem: 'before-reserve-order', scrId: 'scr6', seatIds: ['h6r1s3'], phone: '87013330001' }), t, '5.5.5.1');
+  const r = await core.adminReserve({ scrId: 'scr6', count: 90, fromRow: 1, note: 'Қонақтар' }, 'admin', t + 1);
+  const rows = [...new Set(r.items.map((x) => x.r))];
+  const st = (await core.publicState(t + 2)).taken.scr6 || {};
+  ok('reserve 90 from row 1: paid at 0 ₸, 90 tickets, skips a held seat', r.status === 'PAID' && r.total === 0 && r.tickets.length === 90 && !r.items.some((x) => x.seatId === 'h6r1s3') && rows.join() === '1,2,3,4,5,6,7' && r.customer.name === 'Резерв — Қонақтар' && r.items.every((x) => st[x.seatId] === 'S'), JSON.stringify([r.status, r.total, r.tickets.length, rows]));
+  let e2 = null; try { await core.adminReserve({ scrId: 'scr6', count: 50, fromRow: 1 }, 'admin', t + 3); } catch (e) { e2 = e.code; }
+  let e3 = null; try { await core.createOrder(base({ idem: 'on-reserved-seat', scrId: 'scr6', seatIds: [r.items[0].seatId], phone: '87013330002' }), t + 4, '5.5.5.2'); } catch (e) { e3 = e.code; }
+  ok('too many refused; reserved seat cannot be bought', e2 === 'SEATS_TAKEN' && e3 === 'SEATS_TAKEN', JSON.stringify([e2, e3]));
+  const sc = await core.validateTicket({ qr: 'BZ1.' + r.tickets[0].token, scrId: 'scr6' }, 'staff', t + 5);
+  await core.adminAction({ orderId: r.id, action: 'cancel' }, 'admin', t + 6);
+  const st2 = (await core.publicState(t + 7)).taken.scr6 || {};
+  ok('reserve ticket scans; cancelling frees all 90', sc.res === 'ACCEPTED' && r.items.every((x) => !st2[x.seatId]), sc.res);
+  await core.cancelByCustomer(buyer.token, t + 8);
+}
 // fake receipt found later → admin cancels, ticket stops working, seat returns
 const E = await core.createOrder(base({ seatIds: ['h1r7s1'], phone: '87010000012' }), late, '12');
 const ePaid = (await core.submitReceipt(E.token, IMG, late + 1000, fake({ number: '444444444444444444', paidAt: late }))).order;

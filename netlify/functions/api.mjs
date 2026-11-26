@@ -74,6 +74,7 @@ export default async function handler(req, context) {
       if (body.action === 'approve') await core.mailTickets(order.id, now, site);
       return json(200, { order });
     }
+    if (req.method === 'POST' && route === 'admin/reserve') { need(req, 'admin'); return json(200, { order: await core.adminReserve(body, 'admin', now) }); }
     if (req.method === 'POST' && route === 'admin/settings') { need(req, 'admin'); return json(200, { settings: await core.saveSettings(body, 'admin', now) }); }
     if (req.method === 'GET' && route === 'staff/me') return json(200, { role: need(req, 'staff') });
     if (req.method === 'POST' && route === 'staff/validate') { const r = need(req, 'staff'); return json(200, await core.validateTicket(body, r, now)); }

@@ -348,6 +348,41 @@ export async function mailTickets(orderId, now, site, force = false) {
   } catch (e) { console.error('mail failed', e); return 'FAILED'; }
 }
 
+/**
+ * Admin: reserve seats for the organiser (not for sale). Takes `count` free seats row by row, starting at `fromRow`,
+ * from seat 1 of each row. Makes a paid order at 0 ₸ with tickets, so the seats show as taken and the tickets can be
+ * handed out or scanned. Cancelling the order frees the seats again.
+ */
+export async function adminReserve(inp, actor, now) {
+  const scr = SCREENINGS[inp.scrId];
+  if (!scr) throw new ApiError(404, 'NOT_FOUND', 'Зал не найден');
+  const count = Math.round(Number(inp.count)), fromRow = Math.round(Number(inp.fromRow || 1));
+  if (!(count >= 1 && count <= scr.seats.size)) throw new ApiError(400, 'VALIDATION_ERROR', `Сколько мест: от 1 до ${scr.seats.size}`);
+  const note = String(inp.note || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  const s = await getSettings();
+  const all = [...scr.seats.entries()].filter(([, v]) => v.r >= fromRow).sort((a, b) => a[1].r - b[1].r || a[1].n - b[1].n);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await cleanup(now);
+    const taken = new Set((await q(`SELECT seat_id FROM seat_locks WHERE scr_id=$1`, [inp.scrId])).map((x) => x.seat_id));
+    const pick = all.filter(([id]) => !taken.has(id)).slice(0, count);
+    if (pick.length < count) throw new ApiError(409, 'SEATS_TAKEN', `С ${fromRow}-го ряда свободно только ${pick.length} мест`);
+    const id = uid('ord'), token = rnd(24), number = 'BZ-' + s.startsAt.slice(2, 10).replace(/-/g, '') + '-R' + code(3);
+    const items = pick.map(([sid, v]) => ({ id: uid('itm'), seatId: sid, r: v.r, n: v.n, cat: 'RESERVE', price: 0, status: 'ACTIVE' }));
+    const o = { id, scrId: inp.scrId, items };
+    try {
+      await tx([
+        [`INSERT INTO orders(id,token,number,idem,scr_id,status,name,phone,email,total,items,hold_exp,created,paid_at) VALUES($1,$2,$3,$4,$5,'PAID',$6,$7,NULL,0,$8::jsonb,$9,$9,$9)`,
+          [id, token, number, 'reserve-' + id, inp.scrId, 'Резерв' + (note ? ' — ' + note : ''), normPhone(s.kaspi) || '77000000000', J(items), now]],
+        [`INSERT INTO seat_locks(scr_id,seat_id,order_id,status,exp) SELECT $1, x, $2, 'SOLD', NULL FROM jsonb_array_elements_text($3::jsonb) AS x`, [inp.scrId, id, J(pick.map(([sid]) => sid))]],
+        ticketInsert(o, newTickets(o), now),
+      ]);
+    } catch (e) { if (isUnique(e)) continue; throw e; }   // a buyer took one of the seats a moment ago: pick again
+    await audit(now, actor, 'order.reserve', number, `${scr.hall}: ${count} from row ${fromRow}${note ? ' — ' + note : ''}`);
+    return orderById(id, now);
+  }
+  throw new ApiError(409, 'SEATS_TAKEN', 'Места заняли во время резерва, попробуйте ещё раз');
+}
+
 /** Admin, after the show: every ticket not scanned at the entrance is marked as used. Cancelled tickets stay cancelled. */
 export async function markAllUsed(actor, now) {
   const r = await q(`UPDATE tickets SET status='USED', checked_at=$1, checked_by=$2 WHERE status='VALID' AND order_id IN (SELECT id FROM orders WHERE status='PAID') RETURNING id`, [now, 'all-by-admin']);
