@@ -11,7 +11,7 @@ export const DEFAULTS = {
   hallsOpen: { scr1: true, scr2: true, scr3: true, scr4: false, scr5: false, scr6: true, scr7: true },
   hallsHidden: { scr1: true, scr2: true, scr3: true, scr4: true, scr5: true, scr6: false, scr7: false },   // Astana halls 1–5 are over; Almaty halls 6–7 (named Зал 2 and Зал 3) are on   // hidden = not shown on the site at all (tickets already sold there still work)
   price: 2000, vipPrice: 5000, holdMin: 15, maxSeats: 10,   // vipPrice: a seat in the VIP hall
-  startsAt: '2026-11-28T16:00',
+  startsAt: '2026-11-28T17:00',
   kaspi: '+7 775 912 0048',                          // number buyers transfer to
   recipient: 'Өркен М.', recipientPattern: 'ркен М', // how the receiver appears on a Kaspi receipt
 };
@@ -48,6 +48,7 @@ export async function saveSettings(patch, actor, now) {
   if (!(next.holdMin >= 5 && next.holdMin <= 120)) throw new ApiError(400, 'VALIDATION_ERROR', 'Время брони: от 5 до 120 минут');
   if (!(next.maxSeats >= 1 && next.maxSeats <= 20)) throw new ApiError(400, 'VALIDATION_ERROR', 'Мест в заказе: от 1 до 20');
   next.salesOpen = !!next.salesOpen;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(String(next.startsAt))) throw new ApiError(400, 'VALIDATION_ERROR', 'Дата и время показа: ГГГГ-ММ-ДД и ЧЧ:ММ');
   next.hallsHidden = { ...cur.hallsHidden, ...(patch.hallsHidden || {}) };
   await q(`INSERT INTO settings(key,value) VALUES('main',$1::jsonb) ON CONFLICT(key) DO UPDATE SET value=$1::jsonb`, [J(next)]);
   await audit(now, actor, 'settings.update', 'settings', Object.keys(patch).join(','));

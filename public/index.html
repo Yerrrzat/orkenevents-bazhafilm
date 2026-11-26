@@ -2554,7 +2554,7 @@ function seedDb(){
     d.halls.push({id:'hall_'+(i+1),cinemaId:c.id,name:H.name||'Зал '+(i+1),city:H.city||'Астана',vip:!!H.vip,seats,zones:H.zones,img:null,ver:1});
   });
   // One show time, four halls in parallel (date/time are DEMO — admin sets the real ones)
-  for(let i=0;i<HALLS.length;i++)d.screenings.push({id:'scr'+(i+1),hallId:'hall_'+(i+1),title:'Бажа',startsAt:'2026-11-28T16:00',price:2000,vipPrice:2000,status:(LIVE&&i<5)?'DRAFT':(!LIVE&&i>=3&&i<5)?'UNAVAILABLE':'ON_SALE',holdMin:null,limit:null,demo:true});
+  for(let i=0;i<HALLS.length;i++)d.screenings.push({id:'scr'+(i+1),hallId:'hall_'+(i+1),title:'Бажа',startsAt:'2026-11-28T17:00',price:2000,vipPrice:2000,status:(LIVE&&i<5)?'DRAFT':(!LIVE&&i>=3&&i<5)?'UNAVAILABLE':'ON_SALE',holdMin:null,limit:null,demo:true});
   return d;
 }
 let saveT=null;
@@ -2948,7 +2948,7 @@ const KK={
 'ЭКРАН':'ЭКРАН','Вход':'Кіру','Обычное':'Қарапайым','VIP':'VIP','Для людей с инвалидностью':'Мүгедектігі бар адамдарға',
 'Подсказка: на телефоне схему можно прокручивать пальцем и увеличивать кнопкой «+».':'Кеңес: телефонда сызбаны саусақпен жылжытып, «+» батырмасымен үлкейтуге болады.',
 'Места не выбраны':'Орын таңдалмаған','Далее':'Әрі қарай','Одно из выбранных мест только что заняли':'Таңдалған орындардың бірін жаңа ғана басқа біреу алды',
-'Изменить места':'Орындарды өзгерту','Контактные данные':'Байланыс деректері','Имя и фамилия *':'Аты-жөніңіз *','После показа':'Көрсетілімнен кейін','Отметить все билеты использованными':'Барлық билетті «қолданылды» деп белгілеу','Билеты':'Билеттер','Этот зал не участвует в показе.':'Бұл зал көрсетілімге қатыспайды.','Цена в VIP-зале, ₸':'VIP-залдағы баға, ₸','Прочитать чек программой ещё раз':'Чекті бағдарламамен қайта оқу','Правильные чеки будут приняты сами, билеты уйдут покупателям. Остальные останутся здесь.':'Дұрыс чектер өздігінен қабылданады, билеттер сатып алушыларға жіберіледі. Қалғандары осында қалады.','Email — пришлём билеты *':'Email — билеттерді жібереміз *','Укажите email — на него придут билеты':'Email көрсетіңіз — билеттер соған келеді','Телефон *':'Телефон *','Email — пришлём билеты (необязательно)':'Email — билеттерді жібереміз (міндетті емес)',
+'Изменить места':'Орындарды өзгерту','Контактные данные':'Байланыс деректері','Имя и фамилия *':'Аты-жөніңіз *','Дата показа':'Көрсетілім күні','Время показа':'Көрсетілім уақыты','После показа':'Көрсетілімнен кейін','Отметить все билеты использованными':'Барлық билетті «қолданылды» деп белгілеу','Билеты':'Билеттер','Этот зал не участвует в показе.':'Бұл зал көрсетілімге қатыспайды.','Цена в VIP-зале, ₸':'VIP-залдағы баға, ₸','Прочитать чек программой ещё раз':'Чекті бағдарламамен қайта оқу','Правильные чеки будут приняты сами, билеты уйдут покупателям. Остальные останутся здесь.':'Дұрыс чектер өздігінен қабылданады, билеттер сатып алушыларға жіберіледі. Қалғандары осында қалады.','Email — пришлём билеты *':'Email — билеттерді жібереміз *','Укажите email — на него придут билеты':'Email көрсетіңіз — билеттер соған келеді','Телефон *':'Телефон *','Email — пришлём билеты (необязательно)':'Email — билеттерді жібереміз (міндетті емес)',
 'Забронировать места и проверить заказ':'Орындарды брондап, тапсырысты тексеру',
 'Нет ключа идемпотентности':'Идемпотенттік кілті жоқ','Сеанс не найден':'Сеанс табылмады','Продажа на этот сеанс закрыта':'Бұл сеансқа сату жабық','Продажа на этот сеанс закрыта.':'Бұл сеансқа сату жабық.',
 'Выберите хотя бы одно место':'Кемінде бір орын таңдаңыз','Укажите имя и фамилию':'Аты-жөніңізді көрсетіңіз','Телефон в формате +7 7XX XXX XX XX':'Телефон форматы: +7 7XX XXX XX XX','Проверьте email':'Email-ді тексеріңіз',
@@ -3643,7 +3643,7 @@ function aScreenings(){
   ${db.screenings.slice().sort((a,b)=>a.startsAt.localeCompare(b.startsAt)).map(s=>{const k=S.counts(s.id);return `<tr><td><b>${fmtDate(s.startsAt)}</b> ${fmtTime(s.startsAt)}<div class="tiny muted">${esc(s.title)}</div></td><td>${esc(S.hall(s.hallId).name)}</td><td class="r">${money(s.price)}<div class="tiny muted">${money(s.vipPrice)}</div></td><td class="r">${k.sold}/${k.total}</td><td>${badgeFor(s.status)}</td><td class="r"><a class="btn sm" href="#/admin/screening/${s.id}">Изменить</a></td></tr>`}).join('')}</table></div>`;
 }
 function aScreeningForm(id){
-  const s=id==='new'?{hallId:db.halls[0].id,title:'Бажа',startsAt:'2026-11-28T16:00',price:2000,vipPrice:2000,status:'DRAFT',limit:'',holdMin:''}:S.scr(id);
+  const s=id==='new'?{hallId:db.halls[0].id,title:'Бажа',startsAt:'2026-11-28T17:00',price:2000,vipPrice:2000,status:'DRAFT',limit:'',holdMin:''}:S.scr(id);
   if(!s)return'Не найден';
   const paidOrders=id!=='new'?db.orders.filter(o=>o.scrId===id&&['PAID','PARTIALLY_REFUNDED'].includes(o.status)):[];
   return `<div class="card" style="max-width:640px"><h3 class="mb">${id==='new'?'Новый сеанс':'Сеанс'}</h3>
@@ -4041,11 +4041,12 @@ function vAdminLive(tab,id){
     <div class="grid g4">${card('Продано билетов',tk.length,'вошли в зал: '+tk.filter(t=>t.status==='USED').length)}${card('Оплаченных заказов',paid.length)}${card('Сумма по чекам',money(paid.reduce((a,o)=>a+o.total,0)))}${card('Ждут оплаты',O.filter(o=>o.status==='PENDING_PAYMENT'&&!o.review).length,'истекло / отменено: '+O.filter(o=>['EXPIRED','CANCELLED'].includes(o.status)).length)}</div>
     <div class="grid g2 mt2"><div class="card"><h3 class="mb">Залы</h3><div class="tbl"><table><tr><th>Зал</th><th class="r">Продано</th><th class="r"></th></tr>${perHall}</table></div></div>
     <div class="card"><h3 class="mb">Настройки</h3>
+      <div class="grid g2"><label class="f"><span>Дата показа</span><input id="aDate" type="date" value="${(st.startsAt||'').slice(0,10)}"></label><label class="f"><span>Время показа</span><input id="aTime" type="time" value="${(st.startsAt||'').slice(11,16)}"></label></div>
       <div class="grid g2"><label class="f"><span>Цена билета, ₸</span><input id="aPrice" type="number" inputmode="numeric" value="${st.price}"></label><label class="f"><span>Цена в VIP-зале, ₸</span><input id="aVip" type="number" inputmode="numeric" value="${st.vipPrice||st.price}"></label></div>
       <label class="f"><span>Бронь, минут</span><input id="aHold" type="number" inputmode="numeric" value="${st.holdMin}"></label>
       <label class="f"><span>Номер Kaspi для перевода</span><input id="aKaspi" value="${esc(st.kaspi)}"></label>
       <div class="grid g2"><label class="f"><span>Получатель (как в чеке)</span><input id="aRec" value="${esc(st.recipient)}"></label><label class="f"><span>Что искать в чеке</span><input id="aPat" value="${esc(st.recipientPattern)}"></label></div>
-      <button class="btn pri" onclick="admSet({price:$('#aPrice').value,vipPrice:$('#aVip').value,holdMin:$('#aHold').value,kaspi:$('#aKaspi').value.trim(),recipient:$('#aRec').value.trim(),recipientPattern:$('#aPat').value.trim()})">Сохранить</button>
+      <button class="btn pri" onclick="admSet({startsAt:$('#aDate').value+'T'+$('#aTime').value,price:$('#aPrice').value,vipPrice:$('#aVip').value,holdMin:$('#aHold').value,kaspi:$('#aKaspi').value.trim(),recipient:$('#aRec').value.trim(),recipientPattern:$('#aPat').value.trim()})">Сохранить</button>
       <p class="tiny muted mt">«Что искать в чеке» — часть имени получателя без первой буквы: программа иногда путает «Ө».</p></div></div>
     <div class="row mt2"><button class="btn sm" onclick="admDo(Promise.resolve())">Обновить данные</button><button class="btn sm" onclick="admCsv('orders')">Скачать заказы (CSV)</button><button class="btn sm" onclick="admCsv('attendees')">Список зрителей (CSV)</button><a class="btn sm" href="/api/health?ocr=1" target="_blank" rel="noopener">Проверка сервера</a><button class="btn sm ghost" onclick="liveLogout()">Выйти</button></div>`;
   }else if(tab==='tickets'){

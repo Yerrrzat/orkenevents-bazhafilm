@@ -24,7 +24,7 @@ ok('sales closed by default', (await code(() => core.createOrder(base(), T0, '1'
 { const d = (await core.publicState(T0)).hallsHidden;
   ok('Astana halls hidden, Almaty halls (Зал 2, Зал 3) shown by default', d.scr1 && d.scr2 && d.scr3 && d.scr4 && d.scr5 && !d.scr6 && !d.scr7, JSON.stringify(d));
   const st = await core.publicState(T0);
-  ok('Almaty: 28.11.2026 16:00, 2 000 ₸, halls open', st.startsAt === '2026-11-28T16:00' && st.price === 2000 && st.hallsOpen.scr6 && st.hallsOpen.scr7 && SCR.scr6.seats.size === 126 && SCR.scr7.seats.size === 140 && SCR.scr6.hall === 2 && SCR.scr7.hall === 3, JSON.stringify([st.startsAt, SCR.scr6.hall, SCR.scr7.hall])); }
+  ok('Almaty: 28.11.2026 17:00, 2 000 ₸, halls open', st.startsAt === '2026-11-28T17:00' && st.price === 2000 && st.hallsOpen.scr6 && st.hallsOpen.scr7 && SCR.scr6.seats.size === 126 && SCR.scr7.seats.size === 140 && SCR.scr6.hall === 2 && SCR.scr7.hall === 3, JSON.stringify([st.startsAt, SCR.scr6.hall, SCR.scr7.hall])); }
 // the hall logic below is tested with every hall visible
 await core.saveSettings({ salesOpen: true, hallsHidden: { scr1: false, scr2: false, scr3: false, scr4: false, scr5: false } }, 'test', T0);
 ok('hall 4 closed', (await code(() => core.createOrder(base({ scrId: 'scr4', seatIds: ['h4r1s1'] }), T0, '1'))) === 'SALES_CLOSED');
@@ -214,6 +214,15 @@ ok('10 scanners at once: exactly 1 accepts', par.filter((x) => x.res === 'ACCEPT
   const all1 = (await core.adminOverview(t + 1)).orders.flatMap((o) => o.tickets);
   ok('mark all used: valid → used, cancelled untouched', valid0 > 0 && r.count === valid0 && all1.filter((k) => k.status === 'VALID').length === 0 && all1.filter((k) => k.status === 'CANCELLED').length === cancelled0 && all1.filter((k) => k.status === 'USED').length === used0 + valid0, JSON.stringify([valid0, r.count, cancelled0, used0]));
   ok('mark all used twice: nothing more to change', (await core.markAllUsed('admin', t + 2)).count === 0);
+}
+// admin can move the screening
+{
+  const t = late + 5500000; let bad = null;
+  try { await core.saveSettings({ startsAt: '28.11 17:00' }, 'admin', t); } catch (e) { bad = e.code; }
+  await core.saveSettings({ startsAt: '2026-11-28T18:30' }, 'admin', t);
+  const st = await core.publicState(t);
+  ok('admin changes date and time; bad format refused', bad === 'VALIDATION_ERROR' && st.startsAt === '2026-11-28T18:30', JSON.stringify([bad, st.startsAt]));
+  await core.saveSettings({ startsAt: '2026-11-28T17:00' }, 'admin', t + 1);
 }
 // fake receipt found later → admin cancels, ticket stops working, seat returns
 const E = await core.createOrder(base({ seatIds: ['h1r7s1'], phone: '87010000012' }), late, '12');
