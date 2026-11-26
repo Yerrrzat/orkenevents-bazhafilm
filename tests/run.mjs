@@ -22,9 +22,11 @@ const IMG = 'data:image/jpeg;base64,AAAA';
 
 ok('sales closed by default', (await code(() => core.createOrder(base(), T0, '1'))) === 'SALES_CLOSED');
 { const d = (await core.publicState(T0)).hallsHidden;
-  ok('halls 3, 4, VIP hidden from the site by default; 1 and 2 shown', d.scr3 && d.scr4 && d.scr5 && !d.scr1 && !d.scr2, JSON.stringify(d)); }
+  ok('Astana halls hidden, Almaty halls (Зал 2, Зал 3) shown by default', d.scr1 && d.scr2 && d.scr3 && d.scr4 && d.scr5 && !d.scr6 && !d.scr7, JSON.stringify(d));
+  const st = await core.publicState(T0);
+  ok('Almaty: 29.11.2026 16:00, 2 000 ₸, halls open', st.startsAt === '2026-11-29T16:00' && st.price === 2000 && st.hallsOpen.scr6 && st.hallsOpen.scr7 && SCR.scr6.seats.size === 126 && SCR.scr7.seats.size === 140 && SCR.scr6.hall === 2 && SCR.scr7.hall === 3, JSON.stringify([st.startsAt, SCR.scr6.hall, SCR.scr7.hall])); }
 // the hall logic below is tested with every hall visible
-await core.saveSettings({ salesOpen: true, hallsHidden: { scr3: false, scr4: false, scr5: false } }, 'test', T0);
+await core.saveSettings({ salesOpen: true, hallsHidden: { scr1: false, scr2: false, scr3: false, scr4: false, scr5: false } }, 'test', T0);
 ok('hall 4 closed', (await code(() => core.createOrder(base({ scrId: 'scr4', seatIds: ['h4r1s1'] }), T0, '1'))) === 'SALES_CLOSED');
 ok('unknown seat refused', (await code(() => core.createOrder(base({ seatIds: ['h1r99s1'] }), T0, '1'))) === 'VALIDATION_ERROR');
 ok('bad phone refused', (await code(() => core.createOrder(base({ phone: '123' }), T0, '1'))) === 'VALIDATION_ERROR');
@@ -185,7 +187,7 @@ ok('10 scanners at once: exactly 1 accepts', par.filter((x) => x.res === 'ACCEPT
   ok('VIP hall has 18 seats, no seat 7', SCR.scr5.seats.size === 18 && !!none, none);
   const { useMailer } = await import('../netlify/functions/lib/mail.mjs'); const box = []; useMailer(async (l) => box.push(l));
   await core.adminAction({ orderId: v.id, action: 'approve' }, 'admin', t + 1000); await core.mailTickets(v.id, t + 2000, 'https://x.test');
-  ok('letter names the VIP hall', box.length === 1 && box[0].text.includes('Астана — VIP-зал') && !/зал VIP|VIP-зал-зал/.test(box[0].text));
+  ok('letter names the VIP hall', box.length === 1 && box[0].text.includes('Алматы — VIP-зал') && !/зал VIP|VIP-зал-зал/.test(box[0].text));
   useMailer(null);
   await core.saveSettings({ hallsOpen: st0.hallsOpen }, 'admin', t + 3000);
 }

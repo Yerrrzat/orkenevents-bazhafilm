@@ -8,10 +8,10 @@ import { mailConfigured, sendMail, ticketLetter } from './mail.mjs';
 
 export const DEFAULTS = {
   salesOpen: false,                                  // master switch: false = site only shows halls
-  hallsOpen: { scr1: true, scr2: true, scr3: true, scr4: false, scr5: false },
-  hallsHidden: { scr1: false, scr2: false, scr3: true, scr4: true, scr5: true },   // hidden = not shown on the site at all (tickets already sold there still work)
+  hallsOpen: { scr1: true, scr2: true, scr3: true, scr4: false, scr5: false, scr6: true, scr7: true },
+  hallsHidden: { scr1: true, scr2: true, scr3: true, scr4: true, scr5: true, scr6: false, scr7: false },   // Astana halls 1–5 are over; Almaty halls 6–7 (named Зал 2 and Зал 3) are on   // hidden = not shown on the site at all (tickets already sold there still work)
   price: 2000, vipPrice: 5000, holdMin: 15, maxSeats: 10,   // vipPrice: a seat in the VIP hall
-  startsAt: '2026-11-19T19:00',
+  startsAt: '2026-11-29T16:00',
   kaspi: '+7 775 912 0048',                          // number buyers transfer to
   recipient: 'Өркен М.', recipientPattern: 'ркен М', // how the receiver appears on a Kaspi receipt
 };

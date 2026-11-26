@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
 <title>ORKEN EVENTS — «Бажа» фильміне билеттер</title>
-<meta name="description" content="«Бажа» фильмінің топтық көрсетілімі. Arman Asia Park, Астана. Групповой показ фильма «Бажа».">
+<meta name="description" content="«Бажа» фильмінің топтық көрсетілімі. Kinopark 5 Atakent, Алматы. Групповой показ фильма «Бажа».">
 <meta property="og:title" content="ORKEN EVENTS — «Бажа»">
-<meta property="og:description" content="«Бажа» фильмінің топтық көрсетілімі · Arman Asia Park, Астана">
+<meta property="og:description" content="«Бажа» фильмінің топтық көрсетілімі · Kinopark 5 Atakent, Алматы">
 <meta property="og:type" content="website">
 <style>
 :root{--bg:#0a0a0b;--g1:#121214;--g2:#1a1a1e;--g3:#232329;--line:#2a2a30;--tx:#f4f4f5;--mu:#9a9aa3;--red:#b3121f;--red2:#d91c2b;--green:#22c55e;--blue:#3b82f6;--grey:#45454d;--sold:#991b1b;--yel:#eab308}
@@ -2533,9 +2533,9 @@ function seedDb(){
   const d={v:2,settings:{holdMin:10,maxSeats:10,support:'+7 775 912 0048',email:'okovai.mm@gmail.com',organizer:'Өркен Есенбекұлы',invoiceMode:'auto',poster:null},
     cinemas:[],halls:[],screenings:[],customers:[],orders:[],locks:{},payments:[],events:[],refunds:[],
     tickets:[],scans:[],audit:[],notifications:[],blocks:{},provider:{txs:{}},otps:{},sessions:{},files:{}};
-  // Hall layouts copied from the cinema's seat maps (Arman Asia Park, halls 1-4).
+  // Hall layouts copied from the cinema's seat maps (Astana, Arman Asia Park: halls 1-4 and VIP — finished; Almaty, Kinopark 5 Atakent: Зал 2 and Зал 3).
   // rows: [seatCount, xOffset, y]; desc = seat numbers go right-to-left.
-  const c={id:'cin_demo',name:'Arman Asia Park',address:'ТРЦ Asia Park, пр. Кабанбай батыра, 21',city:'Астана',demo:false};
+  const c={id:'cin_demo',name:'Kinopark 5 Atakent',address:'ТРЦ Atakent Mall',city:'Алматы',demo:false};
   d.cinemas.push(c);
   const HALLS=[
    {rows:[[13,1.5,0],[19,0,1],[15,4,2.6],[15,4,4.4],[15,4,5.4],[15,4,6.4],[17,2,8]],desc:false,zones:[{x:0,y:3.5,w:2,h:.8,t:'Вход'}]},
@@ -2543,15 +2543,18 @@ function seedDb(){
    {rows:[[15,0,0],[16,0,1],[16,0,2],[12,0,3.3],[13,0,4.3],[13,0,5.3],[13,0,6.3],[14,0,7.3]],desc:true,zones:[{x:12.4,y:3.3,w:2,h:.8,t:'Вход'}]},
    {rows:[[9,0,0],[10,0,1],[7,0,2],[7,0,3],[6,0,4],[8,0,5]],desc:true,zones:[{x:6.4,y:4,w:2,h:.8,t:'Вход'}]},
    // VIP hall: 3 rows of 3 double seats (4th value = x of every seat, to leave aisles between the pairs)
-   {name:'VIP-зал',vip:true,rows:[[6,0,1,[0,1,2.7,3.7,5.4,6.4]],[6,0,2,[0,1,2.7,3.7,5.4,6.4]],[6,0,3,[0,1,2.7,3.7,5.4,6.4]]],desc:true,zones:[{x:5.4,y:0,w:2,h:.8,t:'Вход'}]}
+   {name:'VIP-зал',vip:true,rows:[[6,0,1,[0,1,2.7,3.7,5.4,6.4]],[6,0,2,[0,1,2.7,3.7,5.4,6.4]],[6,0,3,[0,1,2.7,3.7,5.4,6.4]]],desc:true,zones:[{x:5.4,y:0,w:2,h:.8,t:'Вход'}]},
+   // Almaty, Kinopark 5 Atakent (29.11.2026): Зал 2 and Зал 3. Seats numbered right to left; the last row sits two places further right
+   {name:'Зал 2',city:'Алматы',rows:[[15,2,0],[15,2,1],[15,2,2],[15,2,3],[15,2,4],[15,2,5],[18,-1,6],[18,1,7]],desc:true},
+   {name:'Зал 3',city:'Алматы',rows:[[14,0,0,[2,3,4,5,6,7,8,9,10,12,13,14,15,16]],[15,2,1],[15,2,2],[15,2,3],[15,2,4],[15,2,5],[15,2,6],[18,-1,7],[18,1,8]],desc:true}
   ];
   HALLS.forEach((H,i)=>{
     const seats=[];
     H.rows.forEach(([cnt,x0,y,xs],ri)=>{for(let k=0;k<cnt;k++)seats.push({id:'h'+(i+1)+'r'+(ri+1)+'s'+(H.desc?cnt-k:k+1),r:ri+1,n:H.desc?cnt-k:k+1,x:xs?xs[k]:x0+k,y,cat:'STANDARD',active:true})});
-    d.halls.push({id:'hall_'+(i+1),cinemaId:c.id,name:H.name||'Зал '+(i+1),vip:!!H.vip,seats,zones:H.zones,img:null,ver:1});
+    d.halls.push({id:'hall_'+(i+1),cinemaId:c.id,name:H.name||'Зал '+(i+1),city:H.city||'Астана',vip:!!H.vip,seats,zones:H.zones,img:null,ver:1});
   });
   // One show time, four halls in parallel (date/time are DEMO — admin sets the real ones)
-  for(let i=0;i<HALLS.length;i++)d.screenings.push({id:'scr'+(i+1),hallId:'hall_'+(i+1),title:'Бажа',startsAt:'2026-11-19T19:00',price:2000,vipPrice:2000,status:(LIVE&&i>=2)?'DRAFT':i>=3?'UNAVAILABLE':'ON_SALE',holdMin:null,limit:null,demo:true});
+  for(let i=0;i<HALLS.length;i++)d.screenings.push({id:'scr'+(i+1),hallId:'hall_'+(i+1),title:'Бажа',startsAt:'2026-11-29T16:00',price:2000,vipPrice:2000,status:(LIVE&&i<5)?'DRAFT':(!LIVE&&i>=3&&i<5)?'UNAVAILABLE':'ON_SALE',holdMin:null,limit:null,demo:true});
   return d;
 }
 let saveT=null;
@@ -3038,7 +3041,7 @@ Object.assign(KK,{
 'Чек не принимается. Что делать?':'Чек қабылданбай жатыр. Не істеу керек?','Проверьте сумму и получателя, загрузите чек целиком, без обрезки. Если чек верный, нажмите «Отправить на ручную проверку» — администратор проверит его сам.':'Сома мен алушыны тексеріп, чекті қиып алмай, толық жүктеңіз. Чек дұрыс болса, «Қолмен тексеруге жіберу» батырмасын басыңыз — әкімші өзі тексереді.',
 'Отменён администратором':'Әкімші тоқтатты','Сумма в чеке не совпадает с суммой заказа':'Чектегі сома тапсырыс сомасына сәйкес келмейді','Получатель в чеке не тот':'Чектегі алушы басқа','Отправлен на ручную проверку':'Қолмен тексеруге жіберілді','Ключ доступа':'Кіру кілті','Войти':'Кіру','Неверный ключ':'Кілт қате'
 });
-RULES_EXTRA=[[/^После бронирования места закреплены за вами на (\d+) минут\. Если за это время чек не загружен, места освобождаются\.$/,'Брондағаннан кейін орындар сізге $1 минутқа бекітіледі. Осы уақытта чек жүктелмесе, орындар босатылады.'],[/^Файл выбран: (.+)$/,'Файл таңдалды: $1'],[/^([\d\s\u00a0]+₸) за любое место\.$/,'Кез келген орын — $1.'],[/ТРЦ Asia Park, пр\. Кабанбай батыра, 21/g,'Asia Park СОО, Қабанбай батыр даңғылы, 21'],[/^Мы выставим счёт в приложении Kaspi\.kz на номер (.+)\. После этого у вас будет (\d+) минут на оплату\.$/,'Kaspi.kz қосымшасында $1 нөміріне шот жібереміз. Содан кейін төлеуге $2 минутыңыз болады.'],[/^После бронирования вам придёт счёт в Kaspi\. На оплату даётся (\d+) минут\. Если не оплатить вовремя, места автоматически освобождаются\.$/,'Брондағаннан кейін Kaspi-ге шот келеді. Төлеуге $1 минут беріледі. Уақытында төленбесе, орындар автоматты түрде босатылады.'],[/^Новый код можно запросить через (\d+) сек$/,'Жаңа кодты $1 секундтан кейін сұрауға болады']];
+RULES_EXTRA=[[/^После бронирования места закреплены за вами на (\d+) минут\. Если за это время чек не загружен, места освобождаются\.$/,'Брондағаннан кейін орындар сізге $1 минутқа бекітіледі. Осы уақытта чек жүктелмесе, орындар босатылады.'],[/^Файл выбран: (.+)$/,'Файл таңдалды: $1'],[/^([\d\s\u00a0]+₸) за любое место\.$/,'Кез келген орын — $1.'],[/ТРЦ Atakent Mall/g,'Atakent Mall СОО'],[/^Мы выставим счёт в приложении Kaspi\.kz на номер (.+)\. После этого у вас будет (\d+) минут на оплату\.$/,'Kaspi.kz қосымшасында $1 нөміріне шот жібереміз. Содан кейін төлеуге $2 минутыңыз болады.'],[/^После бронирования вам придёт счёт в Kaspi\. На оплату даётся (\d+) минут\. Если не оплатить вовремя, места автоматически освобождаются\.$/,'Брондағаннан кейін Kaspi-ге шот келеді. Төлеуге $1 минут беріледі. Уақытында төленбесе, орындар автоматты түрде босатылады.'],[/^Новый код можно запросить через (\d+) сек$/,'Жаңа кодты $1 секундтан кейін сұрауға болады']];
 const KM={'января':'қаңтар','февраля':'ақпан','марта':'наурыз','апреля':'сәуір','мая':'мамыр','июня':'маусым','июля':'шілде','августа':'тамыз','сентября':'қыркүйек','октября':'қазан','ноября':'қараша','декабря':'желтоқсан'};
 const KD={'воскресенье':'жексенбі','понедельник':'дүйсенбі','вторник':'сейсенбі','среда':'сәрсенбі','четверг':'бейсенбі','пятница':'жұма','суббота':'сенбі','вс':'жс','пн':'дс','вт':'сс','ср':'ср','чт':'бс','пт':'жм','сб':'сн'};
 const RULES=[
@@ -3640,7 +3643,7 @@ function aScreenings(){
   ${db.screenings.slice().sort((a,b)=>a.startsAt.localeCompare(b.startsAt)).map(s=>{const k=S.counts(s.id);return `<tr><td><b>${fmtDate(s.startsAt)}</b> ${fmtTime(s.startsAt)}<div class="tiny muted">${esc(s.title)}</div></td><td>${esc(S.hall(s.hallId).name)}</td><td class="r">${money(s.price)}<div class="tiny muted">${money(s.vipPrice)}</div></td><td class="r">${k.sold}/${k.total}</td><td>${badgeFor(s.status)}</td><td class="r"><a class="btn sm" href="#/admin/screening/${s.id}">Изменить</a></td></tr>`}).join('')}</table></div>`;
 }
 function aScreeningForm(id){
-  const s=id==='new'?{hallId:db.halls[0].id,title:'Бажа',startsAt:'2026-11-19T19:00',price:2000,vipPrice:2000,status:'DRAFT',limit:'',holdMin:''}:S.scr(id);
+  const s=id==='new'?{hallId:db.halls[0].id,title:'Бажа',startsAt:'2026-11-29T16:00',price:2000,vipPrice:2000,status:'DRAFT',limit:'',holdMin:''}:S.scr(id);
   if(!s)return'Не найден';
   const paidOrders=id!=='new'?db.orders.filter(o=>o.scrId===id&&['PAID','PARTIALLY_REFUNDED'].includes(o.status)):[];
   return `<div class="card" style="max-width:640px"><h3 class="mb">${id==='new'?'Новый сеанс':'Сеанс'}</h3>
@@ -4002,9 +4005,10 @@ async function doScanLive(v){
 }
 function vStaffLive(){
   if(!live.role)return vKey('Вход для сотрудника');
-  if(!ui.staffScr||!S.scr(ui.staffScr))ui.staffScr=db.screenings[0].id;
+  const shown=db.screenings.filter(s=>s.status!=='DRAFT'),pick=shown.length?shown:db.screenings;
+  if(!ui.staffScr||!pick.some(s=>s.id===ui.staffScr))ui.staffScr=pick[0].id;
   return `<div class="wrap" style="padding:24px 18px;max-width:640px"><div class="between"><h1 class="h2" style="margin:0">Проверка билетов</h1><button class="btn sm ghost" onclick="liveLogout()">Выйти</button></div>
-   <label class="f mt"><span>Зал</span><select onchange="ui.staffScr=this.value;scanRes=null;render()">${db.screenings.map(s=>`<option value="${s.id}" ${s.id===ui.staffScr?'selected':''}>${esc(S.hall(s.hallId).name)} · ${fmtDate(s.startsAt)} ${fmtTime(s.startsAt)}</option>`).join('')}</select></label>
+   <label class="f mt"><span>Зал</span><select onchange="ui.staffScr=this.value;scanRes=null;render()">${pick.map(s=>`<option value="${s.id}" ${s.id===ui.staffScr?'selected':''}>${esc(S.hall(s.hallId).name)} · ${fmtDate(s.startsAt)} ${fmtTime(s.startsAt)}</option>`).join('')}</select></label>
    <div id="camwrap"></div><div class="row"><button class="btn pri" onclick="startCam()">📷 Сканировать камерой</button></div>
    <div class="row mt"><input id="scanIn" placeholder="QR-код или номер билета BZT-XXXX-XXXX" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')doScan(this.value)"><button class="btn" onclick="doScan($('#scanIn').value)">Проверить</button></div>
    <div id="scanRes" class="mt">${scanResHTML()}</div></div>`;
@@ -4030,7 +4034,7 @@ function vAdminLive(tab,id){
   let b='';
   if(tab==='main'){
     const paid=O.filter(o=>o.status==='PAID'),tk=paid.flatMap(o=>o.tickets),card=(t,v,s)=>`<div class="card"><div class="muted small">${t}</div><div class="stat mt">${v}</div>${s?`<div class="tiny muted">${s}</div>`:''}</div>`;
-    const perHall=db.screenings.map(s=>{const k=S.counts(s.id);return `<tr><td>${esc(S.hall(s.hallId).name)}</td><td class="r">${paid.filter(o=>o.scrId===s.id).reduce((a,o)=>a+o.tickets.length,0)} / ${S.hall(s.hallId).seats.length}</td><td class="r"><label class="check" style="margin:0;justify-content:flex-end"><input type="checkbox" ${!(st.hallsHidden||{})[s.id]?'checked':''} onchange="admSet({hallsHidden:{'${s.id}':!this.checked}})"><span>на сайте</span></label><label class="check" style="margin:0;justify-content:flex-end"><input type="checkbox" ${st.hallsOpen[s.id]?'checked':''} onchange="admSet({hallsOpen:Object.assign({},live.adm.settings.hallsOpen,{'${s.id}':this.checked})})"><span>в продаже</span></label></td></tr>`}).join('');
+    const perHall=db.screenings.map(s=>{const k=S.counts(s.id);return `<tr><td>${esc(S.hall(s.hallId).name)} <span class="tiny muted">${esc(S.hall(s.hallId).city)}</span></td><td class="r">${paid.filter(o=>o.scrId===s.id).reduce((a,o)=>a+o.tickets.length,0)} / ${S.hall(s.hallId).seats.length}</td><td class="r"><label class="check" style="margin:0;justify-content:flex-end"><input type="checkbox" ${!(st.hallsHidden||{})[s.id]?'checked':''} onchange="admSet({hallsHidden:{'${s.id}':!this.checked}})"><span>на сайте</span></label><label class="check" style="margin:0;justify-content:flex-end"><input type="checkbox" ${st.hallsOpen[s.id]?'checked':''} onchange="admSet({hallsOpen:Object.assign({},live.adm.settings.hallsOpen,{'${s.id}':this.checked})})"><span>в продаже</span></label></td></tr>`}).join('');
     b=`<div class="card mb ${st.salesOpen?'r-ok':'r-warn'}" style="text-align:left"><div class="between"><div><b style="font-size:18px">${st.salesOpen?'Продажа открыта':'Продажа закрыта'}</b><div class="small">${st.salesOpen?'Покупатели могут бронировать места и загружать чеки.':'Сайт показывает залы и надпись «скоро откроется».'}</div></div>
       <button class="btn ${st.salesOpen?'':'pri'}" onclick="admSet({salesOpen:${!st.salesOpen}},'${st.salesOpen?'Закрыть продажу?':'Открыть продажу для всех?'}')">${st.salesOpen?'Закрыть продажу':'Открыть продажу'}</button></div></div>
     ${rev.length?`<div class="card mb r-warn" style="text-align:left"><div class="between"><b>Ждут ручной проверки: ${rev.length}</b><button class="btn sm" ${live.rr?'disabled':''} onclick="admReread(${esc(JSON.stringify(rev.map(o=>o.id)))})" data-notr>${live.rr?live.rr.n+' / '+live.rr.total+'…':'Прочитать все чеки программой ещё раз'}</button></div><div class="tiny muted">Правильные чеки будут приняты сами, билеты уйдут покупателям. Остальные останутся здесь.</div><div class="mt">${rev.map(o=>`<a class="btn sm" style="margin:0 6px 6px 0" href="#/admin/order/${o.id}">${o.number} · ${money(o.total)}</a>`).join('')}</div></div>`:''}
