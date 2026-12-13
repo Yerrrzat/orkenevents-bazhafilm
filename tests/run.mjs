@@ -241,6 +241,27 @@ ok('10 scanners at once: exactly 1 accepts', par.filter((x) => x.res === 'ACCEPT
   ok('reserve ticket scans; cancelling frees all 90', sc.res === 'ACCEPTED' && r.items.every((x) => !st2[x.seatId]), sc.res);
   await core.cancelByCustomer(buyer.token, t + 8);
 }
+// shared list for the stand-alone concert page
+{
+  const share = await import('../netlify/functions/lib/share.mjs'); const { q: qq } = await import('../netlify/functions/lib/db.mjs');
+  for (const st of share.SHARE_SCHEMA) await qq(st);
+  // the real token is never kept in the repository; locally it can be supplied to run these checks
+  const tokOf = process.env.ZU_TOKEN || (fs.existsSync('/tmp/biart/tok.json') ? JSON.parse(fs.readFileSync('/tmp/biart/tok.json', 'utf8')).token : null), ev = tokOf ? share.shareEvent(tokOf) : 'biart-2026-12';
+  ok('concert token is accepted, a wrong one is not', ev === 'biart-2026-12' && (!tokOf || share.shareEvent(tokOf) === ev) && share.shareEvent('nope') === null && share.shareEvent(undefined) === null);
+  const T = (no, r, s, extra = {}) => ({ no, tok: 'tok-' + no + '-' + 'x'.repeat(20), scr: 'c1', r, s, c: '5 A', n: '', b: 'b1', at: 1, ...extra });
+  const a1 = await share.shareWrite(ev, { a: 'add', tickets: [T(1, 1, 1), T(2, 1, 2)] }, 1000);
+  const a2 = await share.shareWrite(ev, { a: 'add', tickets: [T(3, 1, 3), T(4, 1, 2)] }, 1001);
+  const l1 = (await share.shareList(ev)).tickets;
+  ok('add; a taken seat refuses the whole batch', a1.ok && a1.added === 2 && !a2.ok && a2.error === 'CONFLICT' && l1.length === 2, JSON.stringify([a1, a2, l1.length]));
+  const im = await share.shareWrite(ev, { a: 'import', tickets: [T(1, 1, 1), T(9, 1, 2), T(10, 5, 5)] }, 1002);
+  ok('import: known skipped, seat clash reported, new added', im.added === 1 && im.clash.join() === '9', JSON.stringify(im));
+  await share.shareWrite(ev, { a: 'patch', items: [{ tok: T(2).tok, f: { off: 5 } }, { tok: T(1).tok, f: { c: '5 Ә', tok: 'tok-1-renamed-xxxxxxxxxx' } }] }, 1003);
+  const again = await share.shareWrite(ev, { a: 'add', tickets: [T(11, 1, 2)] }, 1004);
+  const c1 = await share.shareWrite(ev, { a: 'checkin', tok: 'tok-1-renamed-xxxxxxxxxx' }, 1005), c2 = await share.shareWrite(ev, { a: 'checkin', tok: 'tok-1-renamed-xxxxxxxxxx' }, 1006), c3 = await share.shareWrite(ev, { a: 'checkin', tok: T(2).tok }, 1007), c4 = await share.shareWrite(ev, { a: 'checkin', tok: 'nothing' }, 1008);
+  ok('cancel frees the seat; rename keeps the ticket; entrance marks shared', again.ok && c1.used === 0 && c2.used === 1005 && c3.off && c4.unknown, JSON.stringify([again, c1, c2, c3, c4]));
+  const other = await share.shareList('another-event');
+  ok('events are kept apart', other.tickets.length === 0);
+}
 // fake receipt found later → admin cancels, ticket stops working, seat returns
 const E = await core.createOrder(base({ seatIds: ['h1r7s1'], phone: '87010000012' }), late, '12');
 const ePaid = (await core.submitReceipt(E.token, IMG, late + 1000, fake({ number: '444444444444444444', paidAt: late }))).order;

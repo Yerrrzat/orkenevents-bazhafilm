@@ -6,6 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { dbConfigured, migrate, q } from './lib/db.mjs';
 import * as core from './lib/core.mjs';
+import { SHARE_SCHEMA, shareEvent, shareList, shareWrite } from './lib/share.mjs';
+
+let shareReady = false;
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 
 export const config = { path: '/api/*' };
 
@@ -53,6 +57,15 @@ export default async function handler(req, context) {
       throw new core.ApiError(503, 'NO_DB', 'Продажа ещё не открыта');
     }
     await migrate();
+    // shared ticket list for our stand-alone ticket pages (other sites call it, so it allows cross-site requests)
+    if (route === 'zu') {
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+      if (!shareReady) { for (const st of SHARE_SCHEMA) await q(st); shareReady = true; }
+      const b = req.method === 'POST' ? JSON.parse((await req.text()) || '{}') : {};
+      const ev = shareEvent(req.method === 'POST' ? b.key : url.searchParams.get('key'));
+      if (!ev) return json(200, { ok: false, error: 'KEY' }, CORS);
+      return json(200, req.method === 'POST' ? await shareWrite(ev, b, now) : await shareList(ev), CORS);
+    }
     const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
     if (req.method === 'POST' && req.headers.get('origin') && new URL(req.headers.get('origin')).host !== url.host) throw new core.ApiError(403, 'FORBIDDEN', 'Запрос с другого сайта');
 
