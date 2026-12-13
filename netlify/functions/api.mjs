@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { dbConfigured, migrate, q } from './lib/db.mjs';
 import * as core from './lib/core.mjs';
-import { SHARE_SCHEMA, shareEvent, shareList, shareWrite } from './lib/share.mjs';
+import { SHARE_SCHEMA, shareEvent, shareList, sharePublic, shareWrite } from './lib/share.mjs';
 
 let shareReady = false;
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
@@ -61,6 +61,7 @@ export default async function handler(req, context) {
     if (route === 'zu') {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
       if (!shareReady) { for (const st of SHARE_SCHEMA) await q(st); shareReady = true; }
+      if (req.method === 'GET' && url.searchParams.get('pub')) return json(200, await sharePublic(url.searchParams.get('pub')), { ...CORS, 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': 'public, s-maxage=10' });
       const b = req.method === 'POST' ? JSON.parse((await req.text()) || '{}') : {};
       const ev = shareEvent(req.method === 'POST' ? b.key : url.searchParams.get('key'));
       if (!ev) return json(200, { ok: false, error: 'KEY' }, CORS);

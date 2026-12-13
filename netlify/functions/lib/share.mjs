@@ -28,6 +28,14 @@ const isUnique = (e) => e && (e.code === '23505' || /duplicate key|unique constr
 const clean = (t) => t && typeof t.tok === 'string' && t.tok.length > 10 && t.tok.length < 2000 && typeof t.scr === 'string' && Number.isInteger(t.r) && Number.isInteger(t.s);
 const pub = (row) => ({ ...row.data, off: row.off ? row.data.off || 1 : undefined, used: row.used || undefined });
 
+// events whose taken seats anyone may see (seat numbers only — no names, classes or tokens)
+const PUBLIC = new Set(['biart-2026-12']);
+export async function sharePublic(ev) {
+  if (!PUBLIC.has(ev)) return { ok: false, error: 'KEY' };
+  const rows = await q(`SELECT scr, r, s FROM zu_tickets WHERE ev=$1 AND NOT off`, [ev]);
+  return { ok: true, taken: rows.map((x) => [x.scr, x.r, x.s]) };
+}
+
 export async function shareList(ev) {
   const rows = await q(`SELECT data, off, used FROM zu_tickets WHERE ev=$1 ORDER BY created`, [ev]);
   return { ok: true, tickets: rows.map(pub) };

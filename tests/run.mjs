@@ -259,6 +259,8 @@ ok('10 scanners at once: exactly 1 accepts', par.filter((x) => x.res === 'ACCEPT
   const again = await share.shareWrite(ev, { a: 'add', tickets: [T(11, 1, 2)] }, 1004);
   const c1 = await share.shareWrite(ev, { a: 'checkin', tok: 'tok-1-renamed-xxxxxxxxxx' }, 1005), c2 = await share.shareWrite(ev, { a: 'checkin', tok: 'tok-1-renamed-xxxxxxxxxx' }, 1006), c3 = await share.shareWrite(ev, { a: 'checkin', tok: T(2).tok }, 1007), c4 = await share.shareWrite(ev, { a: 'checkin', tok: 'nothing' }, 1008);
   ok('cancel frees the seat; rename keeps the ticket; entrance marks shared', again.ok && c1.used === 0 && c2.used === 1005 && c3.off && c4.unknown, JSON.stringify([again, c1, c2, c3, c4]));
+  const pb = await share.sharePublic(ev), pbx = await share.sharePublic('another-event');
+  ok('public seat list shows taken seats only, no names', pb.ok && pb.taken.length > 0 && pb.taken.every((x) => x.length === 3 && typeof x[0] === 'string') && !JSON.stringify(pb).includes('tok-') && !pbx.ok, JSON.stringify(pb));
   const other = await share.shareList('another-event');
   ok('events are kept apart', other.tickets.length === 0);
 }
